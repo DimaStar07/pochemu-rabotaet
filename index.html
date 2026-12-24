@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Почему это работает — интуиция за формулами</title>
+<style>
+  :root{
+    --bg:#FBFAF6; --ink:#17262D; --accent:#B8471C; --teal:#17697F;
+    --muted:#5c6b70; --line:#e3ded2; --soft:#f2eee4; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    line-height:1.55; font-size:17px;
+  }
+  header.hero{
+    max-width:1040px; margin:0 auto; padding:56px 22px 26px;
+  }
+  .kicker{
+    display:inline-block; font-size:13px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--accent); font-weight:700; border-bottom:2px solid var(--accent); padding-bottom:4px;
+  }
+  h1{
+    font-size:clamp(32px,6vw,56px); line-height:1.05; margin:18px 0 14px;
+    letter-spacing:-.02em; font-weight:800;
+  }
+  h1 em{font-style:normal; color:var(--teal)}
+  .lead{max-width:660px; color:var(--muted); font-size:clamp(17px,2.2vw,20px); margin:0}
+  .toc{
+    max-width:1040px; margin:0 auto; padding:8px 22px 10px;
+    display:flex; flex-wrap:wrap; gap:8px;
+  }
+  .toc a{
+    text-decoration:none; color:var(--ink); background:var(--card);
+    border:1px solid var(--line); border-radius:999px; padding:6px 12px;
+    font-size:13.5px; transition:border-color .15s, color .15s;
+  }
+  .toc a:hover{border-color:var(--teal); color:var(--teal)}
+  main{max-width:1040px; margin:0 auto; padding:18px 22px 60px; display:grid; gap:26px}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:clamp(18px,3.2vw,32px); box-shadow:0 1px 0 rgba(23,38,45,.04);
+  }
+  .card-head{display:flex; gap:14px; align-items:baseline; margin-bottom:14px; flex-wrap:wrap}
+  .num{
+    font-variant-numeric:tabular-nums; font-weight:800; color:var(--accent);
+    font-size:15px; letter-spacing:.04em; padding-top:4px;
+  }
+  .card h2{font-size:clamp(22px,3.2vw,30px); margin:0; line-height:1.15; letter-spacing:-.01em}
+  .tag{
+    margin-left:auto; font-size:12px; text-transform:uppercase; letter-spacing:.1em;
+    color:var(--teal); background:rgba(23,105,127,.09); border-radius:999px; padding:3px 10px;
+    font-weight:700; white-space:nowrap;
+  }
+  .cols{display:grid; grid-template-columns:1fr 1fr; gap:22px; align-items:start}
+  @media (max-width:820px){ .cols{grid-template-columns:1fr} .tag{margin-left:0} }
+  .label{
+    font-size:12px; text-transform:uppercase; letter-spacing:.12em;
+    color:var(--muted); font-weight:700; margin:0 0 6px;
+  }
+  .formula{
+    font-family:"Cambria Math","Times New Roman",Georgia,serif;
+    font-size:clamp(20px,2.6vw,26px); background:var(--soft); border-left:4px solid var(--accent);
+    border-radius:0 10px 10px 0; padding:10px 14px; margin:0 0 12px;
+    overflow-x:auto; white-space:nowrap;
+  }
+  .formula .t{color:var(--teal)}
+  p{margin:0 0 10px}
+  .muted{color:var(--muted); font-size:15px}
+  figure{margin:0; background:#fcfbf7; border:1px solid var(--line); border-radius:12px; padding:10px}
+  figure svg{display:block; width:100%; height:auto; max-height:300px}
+  figcaption{font-size:12.5px; color:var(--muted); padding:6px 4px 2px; text-align:center}
+  .check{
+    margin-top:18px; border-top:1px dashed var(--line); padding-top:16px;
+  }
+  .check .label{margin-bottom:10px}
+  .controls{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px 20px;
+    margin-bottom:12px;
+  }
+  .ctrl{display:flex; flex-direction:column; gap:2px}
+  .ctrl label{font-size:14px; font-weight:600; display:flex; justify-content:space-between; gap:8px}
+  .ctrl output{color:var(--accent); font-variant-numeric:tabular-nums; font-weight:700}
+  input[type=range]{width:100%; accent-color:var(--accent); height:26px; cursor:pointer}
+  .btnrow{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px}
+  button.chip{
+    font:inherit; font-size:14px; font-weight:600; cursor:pointer;
+    border:1px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:999px; padding:5px 14px; transition:.15s;
+  }
+  button.chip[aria-pressed=true]{background:var(--teal); border-color:var(--teal); color:#fff}
+  .result{
+    background:var(--soft); border-radius:12px; padding:14px 16px;
+    font-variant-numeric:tabular-nums; font-size:16px; line-height:1.7;
+  }
+  .result .row{display:flex; flex-wrap:wrap; gap:4px 10px}
+  .result .k{color:var(--muted)}
+  .result .v{font-weight:700}
+  .ok{color:var(--teal); font-weight:700}
+  .eq{font-family:"Cambria Math","Times New Roman",Georgia,serif; font-size:18px}
+  footer{
+    max-width:1040px; margin:0 auto; padding:0 22px 60px; color:var(--muted); font-size:14px;
+  }
+  svg text{font-family:"Segoe UI",system-ui,sans-serif}
+  @media (prefers-reduced-motion:no-preference){
+    .card{transition:transform .2s}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <span class="kicker">9 класс · алгебра и геометрия</span>
+  <h1>Почему это <em>работает</em>?</h1>
+  <p class="lead">Десять формул, которые приходится заучивать, — и интуиция, которая делает их очевидными. Для каждой: что написано, почему это правда и проверка на реальных числах.</p>
+</header>
+
+<nav class="toc" aria-label="Содержание">
+  <a href="#pifagor">Теорема Пифагора</a>
+  <a href="#angles">Сумма углов треугольника</a>
+  <a href="#area">Площадь треугольника</a>
+  <a href="#vieta">Теорема Виета</a>
+  <a href="#sqplus">Квадрат суммы</a>
+  <a href="#sqminus">Квадрат разности</a>
+  <a href="#roots">Корни квадратного уравнения</a>
+  <a href="#means">Среднее арифметическое и геометрическое</a>
+  <a href="#cosines">Теорема косинусов</a>
+  <a href="#pyramid">Объём пирамиды</a>
+  <a href="#sincos">sin² + cos² = 1</a>
+</nav>
+
+<main>
+
+<!-- 1 -->
+<section class="card" id="pifagor">
+  <div class="card-head"><span class="num">01</span><h2>Теорема Пифагора</h2><span class="tag">геометрия</span></div>
+  <div class="cols">
+    <div>
+      <p class="label">Что написано</p>
+      <div class="formula">a² + b² = c²</div>
+      <p>В прямоугольном треугольнике сумма квадратов катетов равна квадрату гипотенузы.</p>
+    </div>
+    <div>
+      <p class="label">Почему это правда</p>
+      <p>Построим на каждой стороне квадрат. Большой квадрат на гипотенузе можно разрезать на четыре копии треугольника и маленький квадрат в центре. Два квадрата на катетах складываются из тех же четырёх треугольников и двух квадратов, которые вместе равны центральному. Площадь никуда не девается — значит, <b>a² + b² = c²</b>.</p>
+    </div>
+  </div>
+  <figure>
+    <svg id="svgPif" viewBox="0 0 260 190" role="img" aria-label="Прямоугольный треугольник">
+      <rect x="0" y="0" width="260" height="190" fill="#fcfbf7"/>
+      <polygon id="pifTri" points="" fill="rgba(23,105,127,.12)" stroke="#17697F" stroke-width="2"/>
+      <path id="pifRight" fill="none" stroke="#B8471C" stroke-width="1.6"/>
+      <text id="pifLa" font-size="13" fill="#17262D" text-anchor="middle"></text>
+      <text id="pifLb" font-size="13" fill="#17262D" text-anchor="middle"></text>
+      <text id="pifLc" font-size="13" fill="#B8471C" text-anchor="middle" font-weight="700"></text>
+    </svg>
+    <figcaption>Катеты a и b, гипотенуза c. Меняй a и b — прямоугольный угол сохраняется.</figcaption>
+  </figure>
+  <div class="check">
+    <p class="label">Проверь числом</p>
+    <div class="controls">
+      <div class="ctrl"><label for="pifA">Катет a <output id="pifAv">3</output></label><input type="range" id="pifA" min="2" max="12" step="0.5" value="3"></div>
+      <div class="ctrl"><label for="pifB">Катет b <output id="pifBv">4</output></label><input type="range" id="pifB" min="2" max="12" step="0.5" value="4"></div>
+    </div>
+    <div class="result" id="pifRes"></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="card" id="angles">
+  <div class="card-head"><span class="num">02</span><h2>Сумма углов треугольника</h2><span class="tag">геометрия</span></div>
+  <div class="cols">
+    <div>
+      <p class="label">Что написано</p>
+      <div class="formula">∠A + ∠B + ∠C = 180°</div>
+      <p>Сумма внутренних углов любого треугольника — развёрнутый угол.</p>
+    </div>
+    <div>
+      <p class="label">Почему это правда</p>
+      <p>Проведём через вершину прямую, параллельную противоположной стороне. Накрест лежащие углы при ней равны двум углам треугольника, а третий угол стоит между ними. Вместе три угла составляют прямую линию — половину оборота, то есть 180°. Наклон сторон меняется, а сумма остаётся той же.</p>
+    </div>
+  </div>
+  <figure>
+    <svg id="svgAng" viewBox="0 0 260 180" role="img" aria-label="Треугольник с углами">
+      <polygon id="angTri" points="" fill="rgba(184,71,28,.10)" stroke="#B8471C" stroke-width="2"/>
+      <path id="angArcA" fill="none" stroke="#17697F" stroke-width="2"/>
+      <path id="angArcB" fill="none" stroke="#17697F" stroke-width="2"/>
+      <path id="angArcC" fill="none" stroke="#17697F" stroke-width="2"/>
+      <text id="angTA" font-size="13" fill="#17697F" font-weight="700"></text>
+      <text id="angTB" font-size="13" fill="#17697F" font-weight="700"></text>
+      <text id="angTC" font-size="13" fill="#17697F" font-weight="700"></text>
+    </svg>
+    <figcaption>Углы A и B задаём, угол C получается автоматически.</figcaption>
+  </figure>
+  <div class="check">
+    <p class="label">Проверь числом</p>
+    <div class="controls">
+      <div class="ctrl"><label for="angA">Угол A <output id="angAv">60°</output></label><input type="range" id="angA" min="25" max="110" step="1" value="60"></div>
+      <div class="ctrl"><label for="angB">Угол B <output id="angBv">70°</output></label><input type="range" id="angB" min="25" max="110" step="1" value="70"></div>
+    </div>
+    <div class="result" id="angRes"></div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="card" id="area">
+  <div class="card-head"><span class="num">03</span><h2>Площадь треугольника</h2><span class="tag">геометрия</span></div>
+  <div class="cols">
+    <div>
+      <p class="label">Что написано</p>
+      <div class="formula">S = ½ · a · h</div>
+      <p>Площадь треугольника равна половине произведения основания на проведённую к нему высоту.</p>
+    </div>
+    <div>
+      <p class="label">Почему это правда</p>
+      <p>Достроим треугольник до прямоугольника со сторонами a и h. Диагональ делит его на два равных треугольника: верхний и нижний совпадают при повороте на 180°. Площадь прямоугольника a·h, а треугольник — ровно его половина. Поэтому <b>½·a·h</b>.</p>
+    </div>
+  </div>
+  <figure>
+    <svg id="svgArea" viewBox="0 0 260 180" role="img" aria-label="Треугольник и прямоугольник">
+      <rect id="areaRect" x="0" y="0" width="0" height="0" fill="rgba(23,105,127,.08)" stroke="#17697F" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <polygon id="areaTri" points="" fill="rgba(184,71,28,.18)" stroke="#B8471C" stroke-width="2"/>
+      <line id="areaAlt" x1="0" y1="0" x2="0" y2="0" stroke="#17262D" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text id="areaTa" font-size="13" fill="#17262D" text-anchor="middle"></text>
+      <text id="areaTh" font-size="13" fill="#17262D"></text>
+    </svg>
+    <figcaption>Треугольник — половина прямоугольника a × h.</figcaption>
+  </figure>
+  <div class="check">
+    <p class="label">Проверь числом</p>
+    <div class="controls">
+      <div class="ctrl"><label for="areaA">Основание a <output id="areaAv">6</output></label><input type="range" id="areaA" min="2" max="10" step="0.5" value="6"></div>
+      <div class="ctrl"><label for="areaH">Высота h <output id="areaHv">4</output></label><input type="range" id="areaH" min="2" max="10" step="0.5" value="4"></div>
+    </div>
+    <div class="result" id="areaRes"></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="card" id="vieta">
+  <div class="card-head"><span class="num">04</span><h2>Теорема Виета</h2><span class="tag">алгебра</span></div>
+  <div class="cols">
+    <div>
+      <p class="label">Что написано</p>
+      <div class="formula">x₁ + x₂ = <span class="t">−b/a</span>, &nbsp; x₁·x₂ = <span class="t">c/a</span></div>
+      <p>Для корней уравнения ax² + bx + c = 0. Для приведённого x² + px + q = 0: сумма равна −p, произведение q.</p>
+    </div>
+    <div>
+      <p class="label">Почему это правда</p>
+      <p>Если корни x₁ и x₂, многочлен раскладывается на множители: a(x − x₁)(x − x₂). Раскроем скобки: a·x² − a(x₁+x₂)x + a·x₁x₂. Сравним коэффициенты с ax² + bx + c: перед x стоит −a(x₁+x₂), значит b = −a(x₁+x₂); свободный член c = a·x₁x₂. Отсюда обе формулы Виета.</p>
+    </div>
+  </div>
+  <figure>
+    <svg id="svgVieta" viewBox="0 0 260 180" role="img" aria-label="Парабола с корнями">
+      <line x1="10" y1="110" x2="250" y2="110" stroke="#17262D" stroke-width="1.2"/>
+      <line x1="130" y1="10" x2="130" y2="170" stroke="#17262D" stroke-width="1.2"/>
+      <path id="vietaCurve" fill="none" stroke="#17697F" stroke-width="2.2"/>
+      <circle id="vietaR1" r="5" fill="#B8471C"/>
+      <circle id="vietaR2" r="5" fill="#B8471C"/>
+      <text id="vietaT1" font-size="12" fill="#B8471C" text-anchor="middle" font-weight="700"></text>
+      <text id="vietaT2" font-size="12" fill="#B8471C" text-anchor="middle" font-weight="700"></text>
+    </svg>
+    <figcaption>Корни — точки пересечения параболы y = (x − x₁)(x − x₂) с осью x.</figcaption>
+  </figure>
+  <div class="check">
+    <p class="label">Проверь числом</p>
+    <div class="controls">
+      <div class="ctrl"><label for="vR1">Корень x₁ <output id="vR1v">2</output></label><input type="range" id="vR1" min="-6" max="6" step="0.5" value="2"></div>
+      <div class="ctrl"><label for="vR2">Корень x₂ <output id="vR2v">5</output></label><input type="range" id="vR2" min="-6" max="6" step="0.5" value="5"></div>
+    </div>
+    <div class="result" id="vietaRes"></div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="card" id="sqplus">
+  <div class="card-head"><span class="num">05</span><h2>Квадрат суммы</h2><span class="tag">алгебра</span></div>
+  <div class="cols">
+    <div>
+      <p class="label">Что написано</p>
+      <div class="formula">(a + b)² = a² + 2ab + b²</div>
+      <p>Квадрат суммы двух чисел равен сумме их квадратов плюс удвоенное произведение.</p>
+    </div>
+    <div>
+      <p class="label">Почему это правда</p>
+      <p>Это не «алгебра ради алгебры», а площадь квадрата со стороной a + b. Разрежем его вертикалью и горизонталью: получатся квадрат a×a, квадрат b×b и два одинаковых прямоугольника a×b. Складываем площади: a² + ab + ab + b² = a² + 2ab + b². Числа могут быть любыми — картинка работает всегда.</p>
+    </div>
+  </div>
+  <figure>
+    <svg id="svgSqPlus" viewBox="0 0 250 230" role="img" aria-label="Квадрат со стороной a+b">
+      <rect id="spA" x="0" y="0" width="0" height="0" fill="rgba(23,105,127,.20)" stroke="#17697F" stroke-width="1.5"/>
+      <rect id="spB" x="0" y="0" width="0" height="0" fill="rgba(184,71,28,.20)" stroke="#B8471C" stroke-width="1.5"/>
+      <rect id="spR1" x="0" y="0" width="0" height="0" fill="rgba(23,105,127,.10)" stroke="#17697F" stroke-width="1.5"/>
+      <rect id="spR2" x="0" y="0" width="0" height="0" fill="rgba(23,105,127,.10)" stroke="#17697F" stroke-width="1.5"/>
+      <text id="spTA" font-size="14" fill="#17697F" text-anchor="middle" font-weight="700"></text>
+      <text id="spTB" font-size="14" fill="#B8471C" text-anchor="middle" font-weight="700"></text>
+      <text id="spTR1" font-size="12" fill="#17697F" text-anchor="middle"></text>
+      <text id="spTR2" font-size="12" fill="#17697F" text-anchor="middle"></text>
+      <text id="spTop" font-size="12" fill="#17262D" text-anchor="middle"></text>
+    </svg>
+    <figcaption>Четыре части: a², b² и два прямоугольника ab.</figcaption>
+  </figure>
+  <div class="check">
+    <p class="label">Проверь числом</p>
+    <div class="controls">
+      <div class="ctrl"><label for="spAin">a <output id="spAinv">3</output></label><input type="range" id="spAin" min="1" max="6" step="0.5" value="3"></div>
+      <div class="ctrl"><label for="spBin">b <output id="spBinv">2</output></label><input type="range" id="spBin" min="1" max="6" step="0.5" value="2"></div>
+    </div>
+    <div class="result" id="sqPlusRes"></div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="card" id="sqminus">
+  <div class="card-head"><span class="num">06</span><h2>Квадрат разности</h2><span class="tag">алгебра</span></div>
+  <div class="cols">
+    <div>
+      <p class="label">Что написано</p>
+      <div class="formula">(a − b)² = a² − 2ab + b²</div>
+      <p>Квадрат разности двух чисел равен сумме квадратов минус удвоенное произведение.</p>
+    </div>
+    <div>
+      <p class="label">Почему это правда</p>
+      <p>Это та же площадь, что и в квадрате суммы, только внутрь квадрата a×a мы ставим квадрат b×b и отрезаем две полосы a×b. Из большого квадрата a² вычитаем площадь двух полос (2ab), но угол b² мы вычли дважды — возвращаем его один раз. Итого a² − 2ab + b².</p>
+    </div>
+  </div>
+  <figure>
+    <svg id="svgSqMinus" viewBox="0 0 250 230" role="img" aria-label="Квадрат a в квадрате a минус b">
+      <rect id="smA" x="0" y="0" width="0" height="0" fill="rgba(23,105,127,.20)" stroke="#17697F" stroke-width="1.5"/>
+      <rect id="smStripH" x="0" y="0" width="0" height="0" fill="rgba(184,71,28,.15)" stroke="#B8471C" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <rect id="smStripV" x="0" y="0" width="0" height="0" fill="rgba(184,71,28,.15)" stroke="#B8471C" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <rect id="smB" x="0" y="0" width="0" height="0" fill="rgba(184,71,28,.35)" stroke="#B8471C" stroke-width="1.5"/>
+      <text id="smTA" font-size="14" fill="#17697F" text-anchor="middle" font-weight="700"></text>
+      <text id="smTB" font-size="12" fill="#B8471C" text-anchor="middle" font-weight="700"></text>
+      <text id="smT1" font-size="12" fill="#B8471C" text-anchor="middle"></text>
+      <text id="smT2" font-size="12" fill="#B8471C" text-anchor="middle"></text>
+    </svg>
+    <figcaption>Квадрат a×a; две полосы ab вычитаем, угол b² возвращаем.</figcaption>
+  </figure>
+  <div class="check">
+    <p class="label">Проверь числом</p>
+    <div class="controls">
+      <div class="ctrl"><label for="smAin">a <output id="smAinv">5</output></label><input type="range" id="smAin" min="2" max="8" step="0.5" value="5"></div>
+      <div class="ctrl"><label for="smBin">b (меньше a) <output id="smBinv">2</output></label><input type="range" id="smBin" min="0.5" max="7.5" step="0.5" value="2"></div>
+    </div>
+    <div class="result" id="sqMinusRes"></div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="card" id="roots">
+  <div class="card-head"><span class="num">07</span><h2>Корни квадратного уравнения</h2><span class="tag">алгебра</span></div>
+  <div class="cols">
+    <div>
+      <p class="label">Что написано</p>
+      <div class="formula">x = (−b ± √D) / (2a), &nbsp; D = b² − 4ac</div>
+      <p>Формула корней ax² + bx + c = 0 получается выделением полного квадрата.</p>
+    </div>
+    <div>
+      <p class="label">Почему это правда</p>
+      <p>Разделим на a и соберём x в квадрат: x² + (b/a)x + c/a = 0 → (x + b/(2a))² = (b² − 4ac)/(4a²). Слева квадрат, справа число. Извлекаем корень со знаком ± и переносим b/(2a) — получается ровно формула. Дискриминант D — это то, что стоит под корнем: D &gt; 0 — два корня, D = 0 — один, D &lt; 0 — корней нет.</p>
+    </div>
+  </div>
+  <figure>
+    <svg id="svgRoots" viewBox="0 0 260 180" role="img" aria-label="График квадратного уравнения">
+      <line x1="10" y1="110" x2="250" y2="110" stroke="#17262D" stroke-width="1.2"/>
+      <line x1="130" y1="10" x2="130" y2="170" stroke="#17262D" stroke-width="1.2"/>
+      <path id="rootsCurve" fill="none" stroke="#17697F" stroke-width="2.2"/>
+      <circle id="rootsP1" r="5" fill="#B8471C"/>
+      <circle id="rootsP2" r="5" fill="#B8471C"/>
+      <text id="rootsT1" font-size="12" fill="#B8471C" text-anchor="middle" font-weight="700"></text>
+      <text id="rootsT2" font-size="12" fill="#B8471C" text-anchor="middle" font-weight="700"></text>
+    </svg>
+    <figcaption>Парабола y = ax² + bx + c; корни — её пересечения с осью x.</figcaption>
+  </figure>
+  <div class="check">
+    <p class="label">Проверь числом</p>
+    <div class="controls">
+      <div class="ctrl"><label for="rA">a <output id="rAv">1</output></label><input type="range" id="rA" min="1" max="4" step="1" value="1"></div>
+      <div class="ctrl"><label for="rB">b <output id="rBv">−5</output></label><input type="range" id="rB" min="-10" max="10" step="1" value="-5"></div>
+      <div class="ctrl"><label for="rC">c <output id="rCv">6</output></label><input type="range" id="rC" min="-12" max="12" step="1" value="6"></div>
+    </div>
+    <div class="result" id="rootsRes"></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="card" id="means">
+  <div class="card-head"><span class="num">08</span><h2>Среднее арифметическое и геометрическое</h2><span class="tag">алгебра</span></div>
+  <div class="cols">
+    <div>
+      <p class="label">Что написано</p>
+      <div class="formula">√(a·b) ≤ (a + b) / 2, &nbsp; a, b ≥ 0</div>
+      <p>Среднее геометрическое не больше среднего арифметического; равенство — только при a = b.</p>
+    </div>
+    <div>
+      <p class="label">Почему это правда</p>
+      <p>Возведём обе части в квадрат (они неотрицательны): нужно доказать, что ab ≤ (a+b)²/4. Перенесём всё вправо: 0 ≤ (a − b)²/4. А это квадрат, он всегда ≥ 0. Геометрически: высота, опущенная на гипотенузу прямоугольного треугольника с проекциями катетов a и b, равна √(ab), а радиус описанной окружности с диаметром a+b равен (a+b)/2 — и высота никогда не длиннее радиуса.</p>
+    </div>
+  </div>
+  <figure>
+    <svg id="svgMeans" viewBox="0 0 260 170" role="img" aria-label="Полуокружность и высота">
+      <path id="meansArc" fill="none" stroke="#17697F" stroke-width="2"/>
+      <line id="meansDiam" x1="20" y1="130" x2="240" y2="130" stroke="#17262D" stroke-width="1.5"/>
+      <line id="meansH" x1="0" y1="0" x2="0" y2="0" stroke="#B8471C" stroke-width="2.2"/>
+      <line id="meansR" x1="0" y1="0" x2="0" y2="0" stroke="#17697F" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <circle id="meansPt" r="4" fill="#B8471C"/>
+      <text id="meansTh" font-size="12" fill="#B8471C" text-anchor="middle" font-weight="700"></text>
+      <text id="meansTr" font-size="12" fill="#17697F" text-anchor="middle"></text>
+    </svg>
+    <figcaption>Красная высота = √(ab), пунктирный радиус = (a+b)/2. Высота всегда короче.</figcaption>
+  </figure>
+  <div class="check">
+    <p class="label">Проверь числом</p>
+    <div class="controls">
+      <div class="ctrl"><label for="mA">a <output id="mAv">4</output></label><input type="range" id="mA" min="1" max="16" step="0.5" value="4"></div>
+      <div class="ctrl"><label for="mB">b <output id="mBv">9</output></label><input type="range" id="mB" min="1" max="16" step="0.5" value="9"></div>
+    </div>
+    <div class="result" id="meansRes"></div>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="card" id="cosines">
+  <div class="card-head"><span class="num">09</span><h2>Теорема косинусов</h2><span class="tag">геометрия</span></div>
+  <div class="cols">
+    <div>
+      <p class="label">Что написано</p>
+      <div class="formula">c² = a² + b² − 2ab·cos C</div>
+      <p>Квадрат стороны равен сумме квадратов двух других сторон минус удвоенное произведение на косинус угла между ними.</p>
+    </div>
+    <div>
+      <p class="label">Почему это правда</p>
+      <p>Это теорема Пифагора с поправкой на угол. Если C = 90°, cos C = 0, и мы получаем c² = a² + b². Если угол острый, сторона c короче пифагоровой — поправка вычитает лишнее; если тупой, cos C &lt; 0, и поправка прибавляет. Опустив высоту, видно, что поправка 2ab·cos C — это удвоенная проекция.</p>
+    </div>
+  </div>
+  <figure>
+    <svg id="svgCos" viewBox="0 0 260 180" role="img" aria-label="Треугольник со сторонами a, b и углом C">
+      <polygon id="cosTri" points="" fill="rgba(23,105,127,.12)" stroke="#17697F" stroke-width="2"/>
+      <path id="cosArc" fill="none" stroke="#B8471C" stroke-width="2"/>
+      <text id="cosTa" font-size="13" fill="#17262D" text-anchor="middle"></text>
+      <text id="cosTb" font-size="13" fill="#17262D" text-anchor="middle"></text>
+      <text id="cosTc" font-size="13" fill="#B8471C" text-anchor="middle" font-weight="700"></text>
+      <text id="cosTC" font-size="13" fill="#B8471C" text-anchor="middle" font-weight="700"></text>
+    </svg>
+    <figcaption>Стороны a и b сходятся под углом C; сторона c замыкает треугольник.</figcaption>
+  </figure>
+  <div class="check">
+    <p class="label">Проверь числом</p>
+    <div class="controls">
+      <div class="ctrl"><label for="cA">Сторона a <output id="cAv">5</output></label><input type="range" id="cA" min="2" max="10" step="0.5" value="5"></div>
+      <div class="ctrl"><label for="cB">Сторона b <output id="cBv">6</output></label><input type="range" id="cB" min="2" max="10" step="0.5" value="6"></div>
+      <div class="ctrl"><label for="cC">Угол C <output id="cCv">60°</output></label><input type="range" id="cC" min="20" max="160" step="1" value="60"></div>
+    </div>
+    <div class="result" id="cosRes"></div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="card" id="pyramid">
+  <div class="card-head"><span class="num">10</span><h2>Объём пирамиды</h2><span class="tag">геометрия</span></div>
+  <div class="cols">
+    <div>
+      <p class="label">Что написано</p>
+      <div class="formula">V = ⅓ · S · h</div>
+      <p>Объём пирамиды равен трети произведения площади основания на высоту.</p>
+    </div>
+    <div>
+      <p class="label">Почему это правда</p>
+      <p>Возьмём треугольную призму с тем же основанием и высотой: её объём S·h. Двумя сечениями через вершину она режется на три пирамиды. У каждой основание — боковая или нижняя грань призмы площади S, а высота одна и та же — h. Равные основания и равные высоты дают равные объёмы, а в сумме они дают призму. Значит, каждая пирамида — ровно треть призмы: V = ⅓·S·h.</p>
+    </div>
+  </div>
+  <figure>
+    <svg id="svgPyr" viewBox="0 0 260 180" role="img" aria-label="Призма и пирамида">
+      <polygon id="pyrPrism" points="" fill="rgba(23,105,127,.07)" stroke="#17697F" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <polygon id="pyrBase" points="" fill="rgba(23,105,127,.12)" stroke="#17697F" stroke-width="1.2"/>
+      <polygon id="pyrSide" points="" fill="rgba(184,71,28,.20)" stroke="#B8471C" stroke-width="1.8"/>
+      <polygon id="pyrSide2" points="" fill="rgba(184,71,28,.10)" stroke="#B8471C" stroke-width="1.5"/>
+      <text id="pyrTS" font-size="12" fill="#17262D" text-anchor="middle"></text>
+      <text id="pyrTH" font-size="12" fill="#17262D"></text>
+    </svg>
+    <figcaption>Пирамида внутри призмы той же высоты; пунктир — остальные две трети.</figcaption>
+  </figure>
+  <div class="check">
+    <p class="label">Проверь числом</p>
+    <div class="controls">
+      <div class="ctrl"><label for="pS">Площадь S <output id="pSv">12</output></label><input type="range" id="pS" min="2" max="30" step="1" value="12"></div>
+      <div class="ctrl"><label for="pH">Высота h <output id="pHv">5</output></label><input type="range" id="pH" min="1" max="10" step="0.5" value="5"></div>
+    </div>
+    <div class="result" id="pyrRes"></div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="card" id="sincos">
+  <div class="card-head"><span class="num">11</span><h2>Основное тригонометрическое тождество</h2><span class="tag">алгебра</span></div>
+  <div class="cols">
+    <div>
+      <p class="label">Что написано</p>
+      <div class="formula">sin² α + cos² α = 1</div>
+      <p>Сумма квадратов синуса и косинуса одного угла всегда равна единице.</p>
+    </div>
+    <div>
+      <p class="label">Почему это правда</p>
+      <p>Возьмём единичную окружность и точку на ней под углом α. Её координаты — (cos α; sin α), а расстояние от начала координат до точки равно 1. По теореме Пифагора квадрат расстояния равен сумме квадратов координат: cos²α + sin²α = 1. То есть тождество — это та же теорема Пифагора, только на окружности.</p>
+    </div>
+  </div>
+  <figure>
+    <svg id="svgSin" viewBox="0 0 240 210" role="img" aria-label="Единичная окружность">
+      <line x1="20" y1="110" x2="220" y2="110" stroke="#17262D" stroke-width="1.2"/>
+      <line x1="120" y1="10" x2="120" y2="205" stroke="#17262D" stroke-width="1.2"/>
+      <circle cx="120" cy="110" r="70" fill="none" stroke="#17697F" stroke-width="2"/>
+      <line id="sinCosX" x1="120" y1="110" x2="0" y2="0" stroke="#B8471C" stroke-width="3"/>
+      <line id="sinCosY" x1="0" y1="0" x2="0" y2="0" stroke="#17697F" stroke-width="3"/>
+      <line id="sinRad" x1="120" y1="110" x2="0" y2="0" stroke="#17262D" stroke-width="1.5"/>
+      <circle id="sinPt" r="5" fill="#17262D"/>
+      <text id="sinCosT" font-size="12" fill="#B8471C" text-anchor="middle" font-weight="700"></text>
+      <text id="sinSinT" font-size="12" fill="#17697F" text-anchor="end" font-weight="700"></text>
+    </svg>
+    <figcaption>Координаты точки на окружности радиуса 1: (cos α; sin α).</figcaption>
+  </figure>
+  <div class="check">
+    <p class="label">Проверь числом</p>
+    <div class="controls">
+      <div class="ctrl"><label for="scA">Угол α <output id="scAv">30°</output></label><input type="range" id="scA" min="0" max="360" step="1" value="30"></div>
+    </div>
+    <div class="result" id="sinCosRes"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>Все рисунки и вычисления — прямо в этой странице, без внешних библиотек. Формулы проверяются на выбранных числах в реальном времени.</p>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const fmt = x => {
+    const r = Math.round(x * 1000) / 1000;
+    return (Object.is(r, -0) ? 0 : r).toString().replace(".", ",").replace("-", "−");
+  };
+  const fmt2 = x => (Math.round(x * 100) / 100).toFixed(2).replace(".", ",").replace("-", "−");
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const deg = a => a * Math.PI / 180;
+
+  // 1. Pythagoras
+  (function(){
+    const a=$("pifA"), b=$("pifB"), res=$("pifRes");
+    function draw(){
+      const A=+a.value, B=+b.value, c=Math.hypot(A,B);
+      const x0=45, y0=160, s=9.5;
+      const w=A*s, h=B*s;
+      const px=x0, py=y0, qx=x0+w, qy=y0, rx=x0, ry=y0-h;
+      $("pifTri").setAttribute("points", `${px},${py} ${qx},${qy} ${rx},${ry}`);
+      $("pifRight").setAttribute("d", `M ${px+12},${py} h -12 v -12`);
+      $("pifLa").setAttribute("x", x0+w/2); $("pifLa").setAttribute("y", y0+16); $("pifLa").textContent="a = "+fmt(A);
+      $("pifLb").setAttribute("x", x0-8); $("pifLb").setAttribute("y", y0-h/2+4); $("pifLb").setAttribute("text-anchor","end"); $("pifLb").textContent="b = "+fmt(B);
+      const mx=x0+w/2, my=y0-h/2;
+      $("pifLc").setAttribute("x", mx+14); $("pifLc").setAttribute("y", my-8); $("pifLc").textContent="c = "+fmt2(c);
+      $("pifAv").textContent=fmt(A); $("pifBv").textContent=fmt(B);
+      res.innerHTML = `<div class="row"><span class="k">a² + b² =</span><span class="v">${fmt(A*A)} + ${fmt(B*B)} = ${fmt(A*A+B*B)}</span></div>`+
+        `<div class="row"><span class="k">c² =</span><span class="v">(${fmt2(c)})² = ${fmt2(c*c)}</span></div>`+
+        `<div class="row"><span class="k">c = √(a² + b²) =</span><span class="v">${fmt2(c)}</span> <span class="ok">✓</span></div>`;
+    }
+    a.addEventListener("input", draw); b.addEventListener("input", draw); draw();
+  })();
+
+  // 2. Triangle angles
+  (function(){
+    const A=$("angA"), B=$("angB"), res=$("angRes");
+    function draw(){
+      let a=+A.value, b=+B.value;
+      if(a+b>150){ b=150-a; B.value=b; }
+      const c=180-a-b;
+      $("angAv").textContent=a+"°"; $("angBv").textContent=b+"°";
+      // base AB
+      const base=100, Ax=0, Ay=0, Bx=base, By=0;
+      // C: from A ray at angle a, from B ray at angle b
+      const ca=deg(a), cb=deg(b);
+      // intersection: A + t(cos a, -sin a), B + s(-cos b, -sin b)
+      const t = base * Math.sin(cb) / Math.sin(deg(180-a-b));
+      const Cx = Ax + t*Math.cos(ca), Cy = Ay - t*Math.sin(ca);
+      const pts=[[Ax,Ay],[Bx,By],[Cx,Cy]];
+      const minX=Math.min(...pts.map(p=>p[0])), maxX=Math.max(...pts.map(p=>p[0]));
+      const minY=Math.min(...pts.map(p=>p[1])), maxY=Math.max(...pts.map(p=>p[1]));
+      const pad=28, w=maxX-minX, h=maxY-minY;
+      const sc=Math.min((260-2*pad)/Math.max(w,1),(180-2*pad)/Math.max(h,1));
+      const ox=(260-w*sc)/2 - minX*sc, oy=(180-h*sc)/2 - minY*sc;
+      const P = pts.map(p=>[p[0]*sc+ox, p[1]*sc+oy]);
+      $("angTri").setAttribute("points", P.map(p=>p.join(",")).join(" "));
+      // arcs
+      function arc(center, p1, p2, r){
+        const a1=Math.atan2(p1[1]-center[1], p1[0]-center[0]);
+        const a2=Math.atan2(p2[1]-center[1], p2[0]-center[0]);
+        let d=a2-a1; while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI;
+        const x1=center[0]+r*Math.cos(a1), y1=center[1]+r*Math.sin(a1);
+        const x2=center[0]+r*Math.cos(a1+d), y2=center[1]+r*Math.sin(a1+d);
+        const sweep = d>0 ? 1 : 0;
+        return `M ${x1} ${y1} A ${r} ${r} 0 0 ${sweep} ${x2} ${y2}`;
+      }
+      const rA=Math.min(22, Math.hypot(P[1][0]-P[0][0],P[1][1]-P[0][1])*0.3);
+      const rB=Math.min(22, Math.hypot(P[0][0]-P[1][0],P[0][1]-P[1][1])*0.3);
+      const rC=Math.min(22, Math.hypot(P[0][0]-P[2][0],P[0][1]-P[2][1])*0.3);
+      $("angArcA").setAttribute("d", arc(P[0],P[1],P[2],rA));
+      $("angArcB").setAttribute("d", arc(P[1],P[2],P[0],rB));
+      $("angArcC").setAttribute("d", arc(P[2],P[0],P[1],rC));
+      // label positions: center + direction to incenter
+      const inx=(P[0][0]+P[1][0]+P[2][0])/3, iny=(P[0][1]+P[1][1]+P[2][1])/3;
+      function place(el, center, r){
+        const dx=inx-center[0], dy=iny-center[1], len=Math.hypot(dx,dy)||1;
+        el.setAttribute("x", center[0]+dx/len*(r+14)); el.setAttribute("y", center[1]+dy/len*(r+14)+4);
+        el.setAttribute("text-anchor","middle");
+      }
+      place($("angTA"),P[0],rA); place($("angTB"),P[1],rB); place($("angTC"),P[2],rC);
+      $("angTA").textContent=a+"°"; $("angTB").textContent=b+"°"; $("angTC").textContent=c+"°";
+      res.innerHTML = `<div class="row"><span class="eq">∠A + ∠B + ∠C = ${a}° + ${b}° + ${c}° = ${a+b+c}°</span></div>`+
+        `<div class="row"><span class="k">развёрнутый угол = 180°</span> <span class="ok">✓</span></div>`;
+    }
+    A.addEventListener("input", draw); B.addEventListener("input", draw); draw();
+  })();
+
+  // 3. Area
+  (function(){
+    const A=$("areaA"), H=$("areaH"), res=$("areaRes");
+    function draw(){
+      const a=+A.value, h=+H.value, S=a*h/2;
+      const s=12;
+      const x0=50, y0=160;
+      const w=a*s, hh=h*s;
+      $("areaRect").setAttribute("x", x0); $("areaRect").setAttribute("y", y0-hh);
+      $("areaRect").setAttribute("width", w); $("areaRect").setAttribute("height", hh);
+      const apexX=x0+w*0.35;
+      $("areaTri").setAttribute("points", `${x0},${y0} ${x0+w},${y0} ${apexX},${y0-hh}`);
+      $("areaAlt").setAttribute("x1", apexX); $("areaAlt").setAttribute("y1", y0-hh);
+      $("areaAlt").setAttribute("x2", apexX); $("areaAlt").setAttribute("y2", y0);
+      $("areaTa").setAttribute("x", x0+w/2); $("areaTa").setAttribute("y", y0+18); $("areaTa").textContent="a = "+fmt(a);
+      $("areaTh").setAttribute("x", apexX+6); $("areaTh").setAttribute("y", y0-hh/2); $("areaTh").textContent="h = "+fmt(h);
+      $("areaAv").textContent=fmt(a); $("areaHv").textContent=fmt(h);
+      res.innerHTML = `<div class="row"><span class="k">Прямоугольник:</span> <span class="eq">a · h = ${fmt(a)} · ${fmt(h)} = ${fmt(a*h)}</span></div>`+
+        `<div class="row"><span class="k">Треугольник:</span> <span class="eq">S = ½ · a · h = ½ · ${fmt(a)} · ${fmt(h)} = ${fmt(S)}</span></div>`+
+        `<div class="row"><span class="k">половина прямоугольника</span> <span class="ok">✓</span></div>`;
+    }
+    A.addEventListener("input", draw); H.addEventListener("input", draw); draw();
+  })();
+
+  // 4. Vieta
+  (function(){
+    const R1=$("vR1"), R2=$("vR2"), res=$("vietaRes");
+    function draw(){
+      const r1=+R1.value, r2=+R2.value;
+      $("vR1v").textContent=fmt(r1); $("vR2v").textContent=fmt(r2);
+      const cx=130, cy=110, sx=17, sy=4;
+      // parabola scaled: roots mapped
+      const minX=Math.min(r1,r2)-2, maxX=Math.max(r1,r2)+2;
+      const xToPx = x => 10 + (x-minX)/(maxX-minX)*240;
+      // vertical around cy with fixed scale sy on product range
+      const yVals=[];
+      const pts=[];
+      for(let i=0;i<=100;i++){
+        const x=minX+(maxX-minX)*i/100;
+        const y=(x-r1)*(x-r2);
+        yVals.push(y);
+      }
+      const maxAbs=Math.max(1, ...yVals.map(Math.abs));
+      const vy=60/maxAbs;
+      for(let i=0;i<=100;i++){
+        const x=minX+(maxX-minX)*i/100;
+        const y=(x-r1)*(x-r2);
+        pts.push(`${xToPx(x).toFixed(1)},${(cy - y*vy).toFixed(1)}`);
+      }
+      $("vietaCurve").setAttribute("d","M "+pts.join(" L "));
+      const p1x=xToPx(Math.min(r1,r2)), p2x=xToPx(Math.max(r1,r2));
+      $("vietaR1").setAttribute("cx",p1x); $("vietaR1").setAttribute("cy",cy);
+      $("vietaR2").setAttribute("cx",p2x); $("vietaR2").setAttribute("cy",cy);
+      const lo=Math.min(r1,r2), hi=Math.max(r1,r2);
+      $("vietaT1").setAttribute("x",p1x); $("vietaT1").setAttribute("y",cy+22); $("vietaT1").textContent=fmt(lo);
+      $("vietaT2").setAttribute("x",p2x); $("vietaT2").setAttribute("y",cy+22); $("vietaT2").textContent=fmt(hi);
+      const sum=r1+r2, prod=r1*r2, p=-(sum);
+      res.innerHTML = `<div class="row"><span class="k">Уравнение:</span> <span class="eq">x² ${p>=0?"+":"−"} ${fmt(Math.abs(p))}x ${prod>=0?"+":"−"} ${fmt(Math.abs(prod))} = 0</span></div>`+
+        `<div class="row"><span class="k">x₁ + x₂ =</span> <span class="v">${fmt(r1)} + ${fmt(r2)} = ${fmt(sum)}</span> <span class="k">= −p</span></div>`+
+        `<div class="row"><span class="k">x₁ · x₂ =</span> <span class="v">${fmt(r1)} · ${fmt(r2)} = ${fmt(prod)}</span> <span class="k">= q</span></div>`+
+        `<div class="row"><span class="k">Подставляем корень в уравнение — ноль</span> <span class="ok">✓</span></div>`;
+    }
+    R1.addEventListener("input", draw); R2.addEventListener("input", draw); draw();
+  })();
+
+  // 5. Square of sum
+  (function(){
+    const A=$("spAin"), B=$("spBin"), res=$("sqPlusRes");
+    function draw(){
+      const a=+A.value, b=+B.value, s=200/(a+b);
+      const x0=25, y0=25, wA=a*s, wB=b*s;
+      $("spA").setAttribute("x",x0); $("spA").setAttribute("y",y0); $("spA").setAttribute("width",wA); $("spA").setAttribute("height",wA);
+      $("spB").setAttribute("x",x0+wA); $("spB").setAttribute("y",y0+wA); $("spB").setAttribute("width",wB); $("spB").setAttribute("height",wB);
+      $("spR1").setAttribute("x",x0+wA); $("spR1").setAttribute("y",y0); $("spR1").setAttribute("width",wB); $("spR1").setAttribute("height",wA);
+      $("spR2").setAttribute("x",x0); $("spR2").setAttribute("y",y0+wA); $("spR2").setAttribute("width",wA); $("spR2").setAttribute("height",wB);
+      $("spTA").setAttribute("x",x0+wA/2); $("spTA").setAttribute("y",y0+wA/2+5); $("spTA").textContent = a>=1.5 ? "a²" : "";
+      $("spTB").setAttribute("x",x0+wA+wB/2); $("spTB").setAttribute("y",y0+wA+wB/2+5); $("spTB").textContent = b>=1.5 ? "b²" : "";
+      $("spTR1").setAttribute("x",x0+wA+wB/2); $("spTR1").setAttribute("y",y0+wA/2+4); $("spTR1").textContent = "ab";
+      $("spTR2").setAttribute("x",x0+wA/2); $("spTR2").setAttribute("y",y0+wA+wB/2+4); $("spTR2").textContent = "ab";
+      $("spTop").setAttribute("x",x0+100); $("spTop").setAttribute("y",y0+215); $("spTop").textContent="сторона квадрата = a + b = "+fmt(a+b);
+      $("spAinv").textContent=fmt(a); $("spBinv").textContent=fmt(b);
+      res.innerHTML = `<div class="row"><span class="k">Слева:</span> <span class="eq">(${fmt(a)} + ${fmt(b)})² = ${fmt2(a+b)}² = ${fmt((a+b)*(a+b))}</span></div>`+
+        `<div class="row"><span class="k">Справа:</span> <span class="eq">${fmt(a*a)} + 2·${fmt(a*b)} + ${fmt(b*b)} = ${fmt(a*a+2*a*b+b*b)}</span></div>`+
+        `<div class="row"><span class="k">Совпадает</span> <span class="ok">✓</span></div>`;
+    }
+    A.addEventListener("input", draw); B.addEventListener("input", draw); draw();
+  })();
+
+  // 6. Square of difference
+  (function(){
+    const A=$("smAin"), B=$("smBin"), res=$("sqMinusRes");
+    function draw(){
+      let a=+A.value, b=+B.value;
+      if(b>=a){ b=a-0.5; $("smBin").value=b; }
+      const s=200/a;
+      const x0=25, y0=25, wA=a*s, wB=b*s;
+      $("smA").setAttribute("x",x0); $("smA").setAttribute("y",y0); $("smA").setAttribute("width",wA); $("smA").setAttribute("height",wA);
+      $("smStripH").setAttribute("x",x0); $("smStripH").setAttribute("y",y0); $("smStripH").setAttribute("width",wA); $("smStripH").setAttribute("height",wB);
+      $("smStripV").setAttribute("x",x0); $("smStripV").setAttribute("y",y0); $("smStripV").setAttribute("width",wB); $("smStripV").setAttribute("height",wA);
+      $("smB").setAttribute("x",x0); $("smB").setAttribute("y",y0); $("smB").setAttribute("width",wB); $("smB").setAttribute("height",wB);
+      $("smTA").setAttribute("x",x0+wA/2+wB*0.1); $("smTA").setAttribute("y",y0+wA/2+5); $("smTA").textContent="a²";
+      $("smTB").setAttribute("x",x0+wB/2); $("smTB").setAttribute("y",y0+wB/2+4); $("smTB").textContent="b²";
+      $("smT1").setAttribute("x",x0+wA/2); $("smT1").setAttribute("y",y0+wB/2+4); $("smT1").textContent="ab";
+      $("smT2").setAttribute("x",x0+wB/2); $("smT2").setAttribute("y",y0+wA/2+4); $("smT2").textContent="ab";
+      $("smAinv").textContent=fmt(a); $("smBinv").textContent=fmt(b);
+      res.innerHTML = `<div class="row"><span class="k">Слева:</span> <span class="eq">(${fmt(a)} − ${fmt(b)})² = ${fmt2(a-b)}² = ${fmt((a-b)*(a-b))}</span></div>`+
+        `<div class="row"><span class="k">Справа:</span> <span class="eq">${fmt(a*a)} − 2·${fmt(a*b)} + ${fmt(b*b)} = ${fmt(a*a-2*a*b+b*b)}</span></div>`+
+        `<div class="row"><span class="k">Совпадает</span> <span class="ok">✓</span></div>`;
+    }
+    A.addEventListener("input", draw); B.addEventListener("input", draw); draw();
+  })();
+
+  // 7. Quadratic roots
+  (function(){
+    const A=$("rA"), B=$("rB"), C=$("rC"), res=$("rootsRes");
+    function draw(){
+      const a=+A.value, b=+B.value, c=+C.value;
+      $("rAv").textContent=(a>0?"":"").toString(), $("rAv").textContent=fmt(a);
+      $("rBv").textContent=fmt(b); $("rCv").textContent=fmt(c);
+      const D=b*b-4*a*c;
+      const cx=130, cy=110;
+      // plot y=ax^2+bx+c around vertex x=-b/(2a)
+      const vx=-b/(2*a);
+      let roots=[];
+      if(D>=0){ roots=[(-b-Math.sqrt(D))/(2*a), (-b+Math.sqrt(D))/(2*a)]; }
+      // x range: include vertex and roots or width 4
+      let span=4;
+      if(D>0){
+        const rmin=Math.min(...roots), rmax=Math.max(...roots);
+        span=Math.max(2.5,(rmax-rmin)*1.7, Math.abs(vx-rmin)*2.2, Math.abs(rmax-vx)*2.2);
+      }
+      const minX=vx-span, maxX=vx+span;
+      const xToPx=x=>10+(x-minX)/(maxX-minX)*240;
+      const yAt=x=>a*x*x+b*x+c;
+      // find max abs y on range
+      let maxAbs=0.001;
+      for(let i=0;i<=100;i++){ const x=minX+(maxX-minX)*i/100; maxAbs=Math.max(maxAbs, Math.abs(yAt(x))); }
+      const vy=70/maxAbs;
+      const pts=[];
+      for(let i=0;i<=120;i++){
+        const x=minX+(maxX-minX)*i/120;
+        pts.push(`${xToPx(x).toFixed(1)},${(cy-yAt(x)*vy).toFixed(1)}`);
+      }
+      $("rootsCurve").setAttribute("d","M "+pts.join(" L "));
+      function showPt(el, tEl, x, i){
+        if(D>=0){
+          el.style.display="";
+          el.setAttribute("cx",xToPx(x)); el.setAttribute("cy",cy);
+          tEl.style.display=""; tEl.setAttribute("x",xToPx(x)); tEl.setAttribute("y",cy+22);
+          tEl.textContent="x"+(i+1)+" = "+fmt2(x);
+        } else {
+          el.style.display="none"; tEl.style.display="none";
+        }
+      }
+      if(D>0){
+        const [r1,r2]=roots.slice().sort((p,q)=>p-q);
+        showPt($("rootsP1"),$("rootsT1"),r1,0);
+        showPt($("rootsP2"),$("rootsT2"),r2,1);
+      } else if(D===0){
+        showPt($("rootsP1"),$("rootsT1"),roots[0],0);
+        $("rootsP2").style.display="none"; $("rootsT2").style.display="none";
+      } else {
+        $("rootsP1").style.display="none"; $("rootsP2").style.display="none";
+        $("rootsT1").style.display="none"; $("rootsT2").style.display="none";
+      }
+      let out = `<div class="row"><span class="k">D = b² − 4ac =</span> <span class="v">(${fmt(b)})² − 4·${fmt(a)}·${fmt(c)} = ${fmt(D)}</span></div>`;
+      if(D>0){
+        const [r1,r2]=roots.slice().sort((p,q)=>p-q);
+        out += `<div class="row"><span class="k">x₁ =</span> <span class="v">(${fmt(-b)} − √${fmt(D)}) / ${fmt(2*a)} = ${fmt2(r1)}</span>, <span class="k">x₂ =</span> <span class="v">${fmt2(r2)}</span></div>`;
+        out += `<div class="row"><span class="k">Проверка: a·x₁²+b·x₁+c = ${fmt2(a*r1*r1+b*r1+c)}, a·x₂²+b·x₂+c = ${fmt2(a*r2*r2+b*r2+c)}</span> <span class="ok">✓</span></div>`;
+      } else if(D===0){
+        out += `<div class="row"><span class="k">D = 0 → один корень:</span> <span class="v">x = −b/(2a) = ${fmt2(-b/(2*a))}</span></div>`;
+      } else {
+        out += `<div class="row"><span class="k">D &lt; 0 → под корнем отрицательное число, действительных корней нет</span></div>`;
+      }
+      res.innerHTML = out;
+    }
+    A.addEventListener("input", draw); B.addEventListener("input", draw); C.addEventListener("input", draw); draw();
+  })();
+
+  // 8. Means
+  (function(){
+    const A=$("mA"), B=$("mB"), res=$("meansRes");
+    function draw(){
+      const a=+A.value, b=+B.value;
+      const am=(a+b)/2, gm=Math.sqrt(a*b);
+      $("mAv").textContent=fmt(a); $("mBv").textContent=fmt(b);
+      // semicircle diameter a+b; coordinate px
+      const total=a+b, x0=20, x1=240, sc=220/total;
+      const pxA = x0 + a*sc; // foot of height
+      const R = 110;
+      const rPx = (a+b)/2*sc;
+      const cx=x0+(a/2)*sc+rPx; // center of diameter = x0 + (a+b)/2*sc
+      const cy=130;
+      const hPx = gm*sc;
+      // arc from x0 to x1 upper semicircle
+      $("meansArc").setAttribute("d", `M ${x0} ${cy} A ${rPx} ${rPx} 0 0 1 ${x1} ${cy}`);
+      $("meansDiam").setAttribute("x1",x0); $("meansDiam").setAttribute("x2",x1);
+      $("meansH").setAttribute("x1",pxA); $("meansH").setAttribute("y1",cy); $("meansH").setAttribute("x2",pxA); $("meansH").setAttribute("y2",cy-hPx);
+      $("meansR").setAttribute("x1",cx); $("meansR").setAttribute("y1",cy); $("meansR").setAttribute("x2",cx+rPx*0.5); $("meansR").setAttribute("y2",cy-rPx*0.866);
+      $("meansPt").setAttribute("cx",pxA); $("meansPt").setAttribute("cy",cy-hPx);
+      $("meansTh").setAttribute("x",clamp(pxA+22,30,230)); $("meansTh").setAttribute("y",cy-hPx+4); $("meansTh").textContent="√(ab) = "+fmt2(gm);
+      $("meansTr").setAttribute("x",cx); $("meansTr").setAttribute("y",cy-rPx*0.55); $("meansTr").textContent="R = "+fmt2(am);
+      res.innerHTML = `<div class="row"><span class="k">Среднее геометрическое:</span> <span class="eq">√(${fmt(a)}·${fmt(b)}) = √${fmt(a*b)} = ${fmt2(gm)}</span></div>`+
+        `<div class="row"><span class="k">Среднее арифметическое:</span> <span class="eq">(${fmt(a)} + ${fmt(b)}) / 2 = ${fmt2(am)}</span></div>`+
+        `<div class="row"><span class="k">Разность квадратов:</span> <span class="eq">((a+b)/2)² − ab = ${fmt2(am*am-gm*gm)} = ((a−b)/2)² ≥ 0</span> <span class="ok">✓</span></div>`;
+    }
+    A.addEventListener("input", draw); B.addEventListener("input", draw); draw();
+  })();
+
+  // 9. Cosines
+  (function(){
+    const A=$("cA"), B=$("cB"), C=$("cC"), res=$("cosRes");
+    function draw(){
+      const a=+A.value, b=+B.value, cAng=+C.value;
+      $("cAv").textContent=fmt(a); $("cBv").textContent=fmt(b); $("cCv").textContent=cAng+"°";
+      const c2=a*a+b*b-2*a*b*Math.cos(deg(cAng));
+      const c=Math.sqrt(Math.max(0,c2));
+      // C at origin, side b along +x, side a at angle C
+      const Cpt=[0,0], Bpt=[b,0], Apt=[a*Math.cos(deg(cAng)), -a*Math.sin(deg(cAng))];
+      const pts=[Apt,Bpt,Cpt];
+      const minX=Math.min(...pts.map(p=>p[0])), maxX=Math.max(...pts.map(p=>p[0]));
+      const minY=Math.min(...pts.map(p=>p[1])), maxY=Math.max(...pts.map(p=>p[1]));
+      const pad=30, w=maxX-minX, h=maxY-minY;
+      const sc=Math.min((260-2*pad)/Math.max(w,0.1),(180-2*pad)/Math.max(h,0.1));
+      const ox=(260-w*sc)/2-minX*sc, oy=(180-h*sc)/2-minY*sc;
+      const P=pts.map(p=>[p[0]*sc+ox,p[1]*sc+oy]);
+      $("cosTri").setAttribute("points", P.map(p=>p.join(",")).join(" "));
+      // arc at C (P[2]) between P[1] and P[0]
+      const ctr=P[2];
+      const r=24;
+      const a1=Math.atan2(P[1][1]-ctr[1],P[1][0]-ctr[0]);
+      const a2=Math.atan2(P[0][1]-ctr[1],P[0][0]-ctr[0]);
+      let d=a2-a1; while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI;
+      const sweep = d>0?1:0;
+      const x1=ctr[0]+r*Math.cos(a1), y1=ctr[1]+r*Math.sin(a1);
+      const x2=ctr[0]+r*Math.cos(a1+d), y2=ctr[1]+r*Math.sin(a1+d);
+      $("cosArc").setAttribute("d", `M ${x1} ${y1} A ${r} ${r} 0 0 ${sweep} ${x2} ${y2}`);
+      const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+      const mBC=mid(P[1],P[2]); // side a? B-C is length b? Wait C=origin, B=(b,0): CB=b. A: CA=a. AB=c.
+      // Labels: side CA (a) between P[2]-P[0], CB (b) between P[2]-P[1], AB (c) between P[0]-P[1]
+      const mCA=mid(P[2],P[0]), mCB=mid(P[2],P[1]), mAB=mid(P[0],P[1]);
+      $("cosTa").setAttribute("x",mCA[0]); $("cosTa").setAttribute("y",mCA[1]); $("cosTa").textContent="a="+fmt(a);
+      $("cosTb").setAttribute("x",mCB[0]); $("cosTb").setAttribute("y",mCB[1]+14); $("cosTb").textContent="b="+fmt(b);
+      $("cosTc").setAttribute("x",mAB[0]); $("cosTc").setAttribute("y",mAB[1]); $("cosTc").textContent="c="+fmt2(c);
+      $("cosTC").setAttribute("x",ctr[0]+36); $("cosTC").setAttribute("y",ctr[1]-6); $("cosTC").textContent=cAng+"°";
+      res.innerHTML = `<div class="row"><span class="k">Пифагорова часть:</span> <span class="eq">a² + b² = ${fmt(a*a)} + ${fmt(b*b)} = ${fmt(a*a+b*b)}</span></div>`+
+        `<div class="row"><span class="k">Поправка:</span> <span class="eq">2ab·cos C = 2·${fmt(a)}·${fmt(b)}·cos ${cAng}° = ${fmt2(2*a*b*Math.cos(deg(cAng)))}</span></div>`+
+        `<div class="row"><span class="k">c² =</span> <span class="eq">${fmt(a*a+b*b)} − (${fmt2(2*a*b*Math.cos(deg(cAng)))}) = ${fmt2(c2)}</span> → <span class="v">c = ${fmt2(c)}</span> <span class="ok">✓</span></div>`;
+    }
+    A.addEventListener("input", draw); B.addEventListener("input", draw); C.addEventListener("input", draw); draw();
+  })();
+
+  // 10. Pyramid
+  (function(){
+    const S=$("pS"), H=$("pH"), res=$("pyrRes");
+    function draw(){
+      const s=+S.value, h=+H.value, V=s*h/3;
+      $("pSv").textContent=fmt(s); $("pHv").textContent=fmt(h);
+      // prism base parallelogram
+      const x0=55, y0=145, w=110, d=30, hh=100;
+      const b1=[x0,y0], b2=[x0+w,y0], b3=[x0+w+d,y0-d], b4=[x0+d,y0-d];
+      const t1=[x0,y0-hh], t2=[x0+w,y0-hh], t3=[x0+w+d,y0-d-hh], t4=[x0+d,y0-d-hh];
+      const apex=[x0+w/2+d/2, y0-d/2-hh];
+      $("pyrPrism").setAttribute("points", [t1,t2,t3,t4].map(p=>p.join(",")).join(" "));
+      $("pyrBase").setAttribute("points", [b1,b2,b3,b4].map(p=>p.join(",")).join(" "));
+      $("pyrSide").setAttribute("points", [b1,b2,apex].map(p=>p.join(",")).join(" "));
+      $("pyrSide2").setAttribute("points", [b2,b3,apex].map(p=>p.join(",")).join(" "));
+      $("pyrTS").setAttribute("x",x0+w/2+d/2); $("pyrTS").setAttribute("y",y0+18); $("pyrTS").textContent="S = "+fmt(s);
+      $("pyrTH").setAttribute("x",x0-8); $("pyrTH").setAttribute("y",y0-hh/2); $("pyrTH").textContent="h = "+fmt(h);
+      res.innerHTML = `<div class="row"><span class="k">Призма:</span> <span class="eq">V = S · h = ${fmt(s)} · ${fmt(h)} = ${fmt(s*h)}</span></div>`+
+        `<div class="row"><span class="k">Пирамида:</span> <span class="eq">V = ⅓ · S · h = (${fmt(s)} · ${fmt(h)}) / 3 = ${fmt2(V)}</span></div>`+
+        `<div class="row"><span class="k">Три пирамиды дают призму:</span> <span class="eq">3 · ${fmt2(V)} = ${fmt(s*h)}</span> <span class="ok">✓</span></div>`;
+    }
+    S.addEventListener("input", draw); H.addEventListener("input", draw); draw();
+  })();
+
+  // 11. sin^2 + cos^2
+  (function(){
+    const A=$("scA"), res=$("sinCosRes");
+    function draw(){
+      const alpha=+A.value;
+      $("scAv").textContent=alpha+"°";
+      const rad=deg(alpha), sn=Math.sin(rad), cs=Math.cos(rad);
+      const R=70, cx=120, cy=110;
+      const px=cx+cs*R, py=cy-sn*R;
+      $("sinCosX").setAttribute("x1",cx); $("sinCosX").setAttribute("y1",cy); $("sinCosX").setAttribute("x2",px); $("sinCosX").setAttribute("y2",py);
+      $("sinCosY").setAttribute("x1",px); $("sinCosY").setAttribute("y1",cy); $("sinCosY").setAttribute("x2",px); $("sinCosY").setAttribute("y2",py);
+      $("sinRad").setAttribute("x1",cx); $("sinRad").setAttribute("y1",cy); $("sinRad").setAttribute("x2",px); $("sinRad").setAttribute("y2",py);
+      $("sinPt").setAttribute("cx",px); $("sinPt").setAttribute("cy",py);
+      $("sinCosT").setAttribute("x", clamp((cx+px)/2,30,215)); $("sinCosT").setAttribute("y", py<cy?py-8:py+16);
+      $("sinCosT").textContent="cos α = "+fmt2(cs);
+      $("sinSinT").setAttribute("x", px>cx?px-8:px+8); $("sinSinT").setAttribute("y", (cy+py)/2);
+      $("sinSinT").setAttribute("text-anchor", px>cx?"end":"start");
+      $("sinSinT").textContent="sin α = "+fmt2(sn);
+      res.innerHTML = `<div class="row"><span class="eq">sin ${alpha}° = ${fmt2(sn)}, &nbsp; cos ${alpha}° = ${fmt2(cs)}</span></div>`+
+        `<div class="row"><span class="eq">sin²α + cos²α = ${fmt2(sn*sn)} + ${fmt2(cs*cs)} = ${fmt2(sn*sn+cs*cs)}</span> <span class="ok">✓</span></div>`+
+        `<div class="row"><span class="k">Гипотенуза прямоугольного треугольника (радиус) = 1</span></div>`;
+    }
+    A.addEventListener("input", draw); draw();
+  })();
+})();
+</script>
+</body>
+</html>
