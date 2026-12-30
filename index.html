@@ -6,7 +6,7 @@
 <title>Почему это работает — интуиция за формулами</title>
 <style>
   :root{
-    --bg:#FBFAF6; --ink:#17262D; --accent:#B8471C; --teal:#17697F;
+    --bg:#0a0e1a; --ink:#e2e8f0; --accent:#60a5fa; --teal:#60a5fa;
     --muted:#5c6b70; --line:#e3ded2; --soft:#f2eee4; --card:#ffffff;
   }
   *{box-sizing:border-box}
@@ -108,7 +108,7 @@
   @media (prefers-reduced-motion:no-preference){
     .card{transition:transform .2s}
   }
-</style>
+h1{background:linear-gradient(90deg,#3b82f6,#8b5cf6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.card:hover{border-color:#3b82f6;transform:translateY(-2px);box-shadow:0 4px 12px rgba(59,130,246,.15)}button:hover{border-color:#3b82f6;color:#60a5fa}</style>
 </head>
 <body>
 
@@ -151,11 +151,11 @@
   <figure>
     <svg id="svgPif" viewBox="0 0 260 190" role="img" aria-label="Прямоугольный треугольник">
       <rect x="0" y="0" width="260" height="190" fill="#fcfbf7"/>
-      <polygon id="pifTri" points="" fill="rgba(23,105,127,.12)" stroke="#17697F" stroke-width="2"/>
-      <path id="pifRight" fill="none" stroke="#B8471C" stroke-width="1.6"/>
-      <text id="pifLa" font-size="13" fill="#17262D" text-anchor="middle"></text>
-      <text id="pifLb" font-size="13" fill="#17262D" text-anchor="middle"></text>
-      <text id="pifLc" font-size="13" fill="#B8471C" text-anchor="middle" font-weight="700"></text>
+      <polygon id="pifTri" points="" fill="rgba(23,105,127,.12)" stroke="#60a5fa" stroke-width="2"/>
+      <path id="pifRight" fill="none" stroke="#60a5fa" stroke-width="1.6"/>
+      <text id="pifLa" font-size="13" fill="#e2e8f0" text-anchor="middle"></text>
+      <text id="pifLb" font-size="13" fill="#e2e8f0" text-anchor="middle"></text>
+      <text id="pifLc" font-size="13" fill="#60a5fa" text-anchor="middle" font-weight="700"></text>
     </svg>
     <figcaption>Катеты a и b, гипотенуза c. Меняй a и b — прямоугольный угол сохраняется.</figcaption>
   </figure>
@@ -185,13 +185,13 @@
   </div>
   <figure>
     <svg id="svgAng" viewBox="0 0 260 180" role="img" aria-label="Треугольник с углами">
-      <polygon id="angTri" points="" fill="rgba(184,71,28,.10)" stroke="#B8471C" stroke-width="2"/>
-      <path id="angArcA" fill="none" stroke="#17697F" stroke-width="2"/>
-      <path id="angArcB" fill="none" stroke="#17697F" stroke-width="2"/>
-      <path id="angArcC" fill="none" stroke="#17697F" stroke-width="2"/>
-      <text id="angTA" font-size="13" fill="#17697F" font-weight="700"></text>
-      <text id="angTB" font-size="13" fill="#17697F" font-weight="700"></text>
-      <text id="angTC" font-size="13" fill="#17697F" font-weight="700"></text>
+      <polygon id="angTri" points="" fill="rgba(184,71,28,.10)" stroke="#60a5fa" stroke-width="2"/>
+      <path id="angArcA" fill="none" stroke="#60a5fa" stroke-width="2"/>
+      <path id="angArcB" fill="none" stroke="#60a5fa" stroke-width="2"/>
+      <path id="angArcC" fill="none" stroke="#60a5fa" stroke-width="2"/>
+      <text id="angTA" font-size="13" fill="#60a5fa" font-weight="700"></text>
+      <text id="angTB" font-size="13" fill="#60a5fa" font-weight="700"></text>
+      <text id="angTC" font-size="13" fill="#60a5fa" font-weight="700"></text>
     </svg>
     <figcaption>Углы A и B задаём, угол C получается автоматически.</figcaption>
   </figure>
@@ -221,11 +221,11 @@
   </div>
   <figure>
     <svg id="svgArea" viewBox="0 0 260 180" role="img" aria-label="Треугольник и прямоугольник">
-      <rect id="areaRect" x="0" y="0" width="0" height="0" fill="rgba(23,105,127,.08)" stroke="#17697F" stroke-width="1.5" stroke-dasharray="5 4"/>
-      <polygon id="areaTri" points="" fill="rgba(184,71,28,.18)" stroke="#B8471C" stroke-width="2"/>
-      <line id="areaAlt" x1="0" y1="0" x2="0" y2="0" stroke="#17262D" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <text id="areaTa" font-size="13" fill="#17262D" text-anchor="middle"></text>
-      <text id="areaTh" font-size="13" fill="#17262D"></text>
+      <rect id="areaRect" x="0" y="0" width="0" height="0" fill="rgba(23,105,127,.08)" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <polygon id="areaTri" points="" fill="rgba(184,71,28,.18)" stroke="#60a5fa" stroke-width="2"/>
+      <line id="areaAlt" x1="0" y1="0" x2="0" y2="0" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <text id="areaTa" font-size="13" fill="#e2e8f0" text-anchor="middle"></text>
+      <text id="areaTh" font-size="13" fill="#e2e8f0"></text>
     </svg>
     <figcaption>Треугольник — половина прямоугольника a × h.</figcaption>
   </figure>
@@ -255,13 +255,13 @@
   </div>
   <figure>
     <svg id="svgVieta" viewBox="0 0 260 180" role="img" aria-label="Парабола с корнями">
-      <line x1="10" y1="110" x2="250" y2="110" stroke="#17262D" stroke-width="1.2"/>
-      <line x1="130" y1="10" x2="130" y2="170" stroke="#17262D" stroke-width="1.2"/>
-      <path id="vietaCurve" fill="none" stroke="#17697F" stroke-width="2.2"/>
-      <circle id="vietaR1" r="5" fill="#B8471C"/>
-      <circle id="vietaR2" r="5" fill="#B8471C"/>
-      <text id="vietaT1" font-size="12" fill="#B8471C" text-anchor="middle" font-weight="700"></text>
-      <text id="vietaT2" font-size="12" fill="#B8471C" text-anchor="middle" font-weight="700"></text>
+      <line x1="10" y1="110" x2="250" y2="110" stroke="#e2e8f0" stroke-width="1.2"/>
+      <line x1="130" y1="10" x2="130" y2="170" stroke="#e2e8f0" stroke-width="1.2"/>
+      <path id="vietaCurve" fill="none" stroke="#60a5fa" stroke-width="2.2"/>
+      <circle id="vietaR1" r="5" fill="#60a5fa"/>
+      <circle id="vietaR2" r="5" fill="#60a5fa"/>
+      <text id="vietaT1" font-size="12" fill="#60a5fa" text-anchor="middle" font-weight="700"></text>
+      <text id="vietaT2" font-size="12" fill="#60a5fa" text-anchor="middle" font-weight="700"></text>
     </svg>
     <figcaption>Корни — точки пересечения параболы y = (x − x₁)(x − x₂) с осью x.</figcaption>
   </figure>
@@ -291,15 +291,15 @@
   </div>
   <figure>
     <svg id="svgSqPlus" viewBox="0 0 250 230" role="img" aria-label="Квадрат со стороной a+b">
-      <rect id="spA" x="0" y="0" width="0" height="0" fill="rgba(23,105,127,.20)" stroke="#17697F" stroke-width="1.5"/>
-      <rect id="spB" x="0" y="0" width="0" height="0" fill="rgba(184,71,28,.20)" stroke="#B8471C" stroke-width="1.5"/>
-      <rect id="spR1" x="0" y="0" width="0" height="0" fill="rgba(23,105,127,.10)" stroke="#17697F" stroke-width="1.5"/>
-      <rect id="spR2" x="0" y="0" width="0" height="0" fill="rgba(23,105,127,.10)" stroke="#17697F" stroke-width="1.5"/>
-      <text id="spTA" font-size="14" fill="#17697F" text-anchor="middle" font-weight="700"></text>
-      <text id="spTB" font-size="14" fill="#B8471C" text-anchor="middle" font-weight="700"></text>
-      <text id="spTR1" font-size="12" fill="#17697F" text-anchor="middle"></text>
-      <text id="spTR2" font-size="12" fill="#17697F" text-anchor="middle"></text>
-      <text id="spTop" font-size="12" fill="#17262D" text-anchor="middle"></text>
+      <rect id="spA" x="0" y="0" width="0" height="0" fill="rgba(23,105,127,.20)" stroke="#60a5fa" stroke-width="1.5"/>
+      <rect id="spB" x="0" y="0" width="0" height="0" fill="rgba(184,71,28,.20)" stroke="#60a5fa" stroke-width="1.5"/>
+      <rect id="spR1" x="0" y="0" width="0" height="0" fill="rgba(23,105,127,.10)" stroke="#60a5fa" stroke-width="1.5"/>
+      <rect id="spR2" x="0" y="0" width="0" height="0" fill="rgba(23,105,127,.10)" stroke="#60a5fa" stroke-width="1.5"/>
+      <text id="spTA" font-size="14" fill="#60a5fa" text-anchor="middle" font-weight="700"></text>
+      <text id="spTB" font-size="14" fill="#60a5fa" text-anchor="middle" font-weight="700"></text>
+      <text id="spTR1" font-size="12" fill="#60a5fa" text-anchor="middle"></text>
+      <text id="spTR2" font-size="12" fill="#60a5fa" text-anchor="middle"></text>
+      <text id="spTop" font-size="12" fill="#e2e8f0" text-anchor="middle"></text>
     </svg>
     <figcaption>Четыре части: a², b² и два прямоугольника ab.</figcaption>
   </figure>
@@ -329,14 +329,14 @@
   </div>
   <figure>
     <svg id="svgSqMinus" viewBox="0 0 250 230" role="img" aria-label="Квадрат a в квадрате a минус b">
-      <rect id="smA" x="0" y="0" width="0" height="0" fill="rgba(23,105,127,.20)" stroke="#17697F" stroke-width="1.5"/>
-      <rect id="smStripH" x="0" y="0" width="0" height="0" fill="rgba(184,71,28,.15)" stroke="#B8471C" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <rect id="smStripV" x="0" y="0" width="0" height="0" fill="rgba(184,71,28,.15)" stroke="#B8471C" stroke-width="1.5" stroke-dasharray="4 3"/>
-      <rect id="smB" x="0" y="0" width="0" height="0" fill="rgba(184,71,28,.35)" stroke="#B8471C" stroke-width="1.5"/>
-      <text id="smTA" font-size="14" fill="#17697F" text-anchor="middle" font-weight="700"></text>
-      <text id="smTB" font-size="12" fill="#B8471C" text-anchor="middle" font-weight="700"></text>
-      <text id="smT1" font-size="12" fill="#B8471C" text-anchor="middle"></text>
-      <text id="smT2" font-size="12" fill="#B8471C" text-anchor="middle"></text>
+      <rect id="smA" x="0" y="0" width="0" height="0" fill="rgba(23,105,127,.20)" stroke="#60a5fa" stroke-width="1.5"/>
+      <rect id="smStripH" x="0" y="0" width="0" height="0" fill="rgba(184,71,28,.15)" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <rect id="smStripV" x="0" y="0" width="0" height="0" fill="rgba(184,71,28,.15)" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <rect id="smB" x="0" y="0" width="0" height="0" fill="rgba(184,71,28,.35)" stroke="#60a5fa" stroke-width="1.5"/>
+      <text id="smTA" font-size="14" fill="#60a5fa" text-anchor="middle" font-weight="700"></text>
+      <text id="smTB" font-size="12" fill="#60a5fa" text-anchor="middle" font-weight="700"></text>
+      <text id="smT1" font-size="12" fill="#60a5fa" text-anchor="middle"></text>
+      <text id="smT2" font-size="12" fill="#60a5fa" text-anchor="middle"></text>
     </svg>
     <figcaption>Квадрат a×a; две полосы ab вычитаем, угол b² возвращаем.</figcaption>
   </figure>
@@ -366,13 +366,13 @@
   </div>
   <figure>
     <svg id="svgRoots" viewBox="0 0 260 180" role="img" aria-label="График квадратного уравнения">
-      <line x1="10" y1="110" x2="250" y2="110" stroke="#17262D" stroke-width="1.2"/>
-      <line x1="130" y1="10" x2="130" y2="170" stroke="#17262D" stroke-width="1.2"/>
-      <path id="rootsCurve" fill="none" stroke="#17697F" stroke-width="2.2"/>
-      <circle id="rootsP1" r="5" fill="#B8471C"/>
-      <circle id="rootsP2" r="5" fill="#B8471C"/>
-      <text id="rootsT1" font-size="12" fill="#B8471C" text-anchor="middle" font-weight="700"></text>
-      <text id="rootsT2" font-size="12" fill="#B8471C" text-anchor="middle" font-weight="700"></text>
+      <line x1="10" y1="110" x2="250" y2="110" stroke="#e2e8f0" stroke-width="1.2"/>
+      <line x1="130" y1="10" x2="130" y2="170" stroke="#e2e8f0" stroke-width="1.2"/>
+      <path id="rootsCurve" fill="none" stroke="#60a5fa" stroke-width="2.2"/>
+      <circle id="rootsP1" r="5" fill="#60a5fa"/>
+      <circle id="rootsP2" r="5" fill="#60a5fa"/>
+      <text id="rootsT1" font-size="12" fill="#60a5fa" text-anchor="middle" font-weight="700"></text>
+      <text id="rootsT2" font-size="12" fill="#60a5fa" text-anchor="middle" font-weight="700"></text>
     </svg>
     <figcaption>Парабола y = ax² + bx + c; корни — её пересечения с осью x.</figcaption>
   </figure>
@@ -403,13 +403,13 @@
   </div>
   <figure>
     <svg id="svgMeans" viewBox="0 0 260 170" role="img" aria-label="Полуокружность и высота">
-      <path id="meansArc" fill="none" stroke="#17697F" stroke-width="2"/>
-      <line id="meansDiam" x1="20" y1="130" x2="240" y2="130" stroke="#17262D" stroke-width="1.5"/>
-      <line id="meansH" x1="0" y1="0" x2="0" y2="0" stroke="#B8471C" stroke-width="2.2"/>
-      <line id="meansR" x1="0" y1="0" x2="0" y2="0" stroke="#17697F" stroke-width="1.6" stroke-dasharray="4 3"/>
-      <circle id="meansPt" r="4" fill="#B8471C"/>
-      <text id="meansTh" font-size="12" fill="#B8471C" text-anchor="middle" font-weight="700"></text>
-      <text id="meansTr" font-size="12" fill="#17697F" text-anchor="middle"></text>
+      <path id="meansArc" fill="none" stroke="#60a5fa" stroke-width="2"/>
+      <line id="meansDiam" x1="20" y1="130" x2="240" y2="130" stroke="#e2e8f0" stroke-width="1.5"/>
+      <line id="meansH" x1="0" y1="0" x2="0" y2="0" stroke="#60a5fa" stroke-width="2.2"/>
+      <line id="meansR" x1="0" y1="0" x2="0" y2="0" stroke="#60a5fa" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <circle id="meansPt" r="4" fill="#60a5fa"/>
+      <text id="meansTh" font-size="12" fill="#60a5fa" text-anchor="middle" font-weight="700"></text>
+      <text id="meansTr" font-size="12" fill="#60a5fa" text-anchor="middle"></text>
     </svg>
     <figcaption>Красная высота = √(ab), пунктирный радиус = (a+b)/2. Высота всегда короче.</figcaption>
   </figure>
@@ -439,12 +439,12 @@
   </div>
   <figure>
     <svg id="svgCos" viewBox="0 0 260 180" role="img" aria-label="Треугольник со сторонами a, b и углом C">
-      <polygon id="cosTri" points="" fill="rgba(23,105,127,.12)" stroke="#17697F" stroke-width="2"/>
-      <path id="cosArc" fill="none" stroke="#B8471C" stroke-width="2"/>
-      <text id="cosTa" font-size="13" fill="#17262D" text-anchor="middle"></text>
-      <text id="cosTb" font-size="13" fill="#17262D" text-anchor="middle"></text>
-      <text id="cosTc" font-size="13" fill="#B8471C" text-anchor="middle" font-weight="700"></text>
-      <text id="cosTC" font-size="13" fill="#B8471C" text-anchor="middle" font-weight="700"></text>
+      <polygon id="cosTri" points="" fill="rgba(23,105,127,.12)" stroke="#60a5fa" stroke-width="2"/>
+      <path id="cosArc" fill="none" stroke="#60a5fa" stroke-width="2"/>
+      <text id="cosTa" font-size="13" fill="#e2e8f0" text-anchor="middle"></text>
+      <text id="cosTb" font-size="13" fill="#e2e8f0" text-anchor="middle"></text>
+      <text id="cosTc" font-size="13" fill="#60a5fa" text-anchor="middle" font-weight="700"></text>
+      <text id="cosTC" font-size="13" fill="#60a5fa" text-anchor="middle" font-weight="700"></text>
     </svg>
     <figcaption>Стороны a и b сходятся под углом C; сторона c замыкает треугольник.</figcaption>
   </figure>
@@ -475,12 +475,12 @@
   </div>
   <figure>
     <svg id="svgPyr" viewBox="0 0 260 180" role="img" aria-label="Призма и пирамида">
-      <polygon id="pyrPrism" points="" fill="rgba(23,105,127,.07)" stroke="#17697F" stroke-width="1.5" stroke-dasharray="5 4"/>
-      <polygon id="pyrBase" points="" fill="rgba(23,105,127,.12)" stroke="#17697F" stroke-width="1.2"/>
-      <polygon id="pyrSide" points="" fill="rgba(184,71,28,.20)" stroke="#B8471C" stroke-width="1.8"/>
-      <polygon id="pyrSide2" points="" fill="rgba(184,71,28,.10)" stroke="#B8471C" stroke-width="1.5"/>
-      <text id="pyrTS" font-size="12" fill="#17262D" text-anchor="middle"></text>
-      <text id="pyrTH" font-size="12" fill="#17262D"></text>
+      <polygon id="pyrPrism" points="" fill="rgba(23,105,127,.07)" stroke="#60a5fa" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <polygon id="pyrBase" points="" fill="rgba(23,105,127,.12)" stroke="#60a5fa" stroke-width="1.2"/>
+      <polygon id="pyrSide" points="" fill="rgba(184,71,28,.20)" stroke="#60a5fa" stroke-width="1.8"/>
+      <polygon id="pyrSide2" points="" fill="rgba(184,71,28,.10)" stroke="#60a5fa" stroke-width="1.5"/>
+      <text id="pyrTS" font-size="12" fill="#e2e8f0" text-anchor="middle"></text>
+      <text id="pyrTH" font-size="12" fill="#e2e8f0"></text>
     </svg>
     <figcaption>Пирамида внутри призмы той же высоты; пунктир — остальные две трети.</figcaption>
   </figure>
@@ -510,15 +510,15 @@
   </div>
   <figure>
     <svg id="svgSin" viewBox="0 0 240 210" role="img" aria-label="Единичная окружность">
-      <line x1="20" y1="110" x2="220" y2="110" stroke="#17262D" stroke-width="1.2"/>
-      <line x1="120" y1="10" x2="120" y2="205" stroke="#17262D" stroke-width="1.2"/>
-      <circle cx="120" cy="110" r="70" fill="none" stroke="#17697F" stroke-width="2"/>
-      <line id="sinCosX" x1="120" y1="110" x2="0" y2="0" stroke="#B8471C" stroke-width="3"/>
-      <line id="sinCosY" x1="0" y1="0" x2="0" y2="0" stroke="#17697F" stroke-width="3"/>
-      <line id="sinRad" x1="120" y1="110" x2="0" y2="0" stroke="#17262D" stroke-width="1.5"/>
-      <circle id="sinPt" r="5" fill="#17262D"/>
-      <text id="sinCosT" font-size="12" fill="#B8471C" text-anchor="middle" font-weight="700"></text>
-      <text id="sinSinT" font-size="12" fill="#17697F" text-anchor="end" font-weight="700"></text>
+      <line x1="20" y1="110" x2="220" y2="110" stroke="#e2e8f0" stroke-width="1.2"/>
+      <line x1="120" y1="10" x2="120" y2="205" stroke="#e2e8f0" stroke-width="1.2"/>
+      <circle cx="120" cy="110" r="70" fill="none" stroke="#60a5fa" stroke-width="2"/>
+      <line id="sinCosX" x1="120" y1="110" x2="0" y2="0" stroke="#60a5fa" stroke-width="3"/>
+      <line id="sinCosY" x1="0" y1="0" x2="0" y2="0" stroke="#60a5fa" stroke-width="3"/>
+      <line id="sinRad" x1="120" y1="110" x2="0" y2="0" stroke="#e2e8f0" stroke-width="1.5"/>
+      <circle id="sinPt" r="5" fill="#e2e8f0"/>
+      <text id="sinCosT" font-size="12" fill="#60a5fa" text-anchor="middle" font-weight="700"></text>
+      <text id="sinSinT" font-size="12" fill="#60a5fa" text-anchor="end" font-weight="700"></text>
     </svg>
     <figcaption>Координаты точки на окружности радиуса 1: (cos α; sin α).</figcaption>
   </figure>
